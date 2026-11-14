@@ -1,4 +1,4 @@
-local go_struct_result = function()
+local findLast = function(test)
   local current_line = vim.api.nvim_win_get_cursor(0)[1]
   local node = vim.treesitter.get_node()
   if node == nil then
@@ -22,18 +22,9 @@ local go_struct_result = function()
   local last_found = nil
 
   while node ~= nil do
-    -- print("Iterate node " .. node:type())
-    if node:type() == "type_declaration" then
-      for c in node:iter_children() do
-        -- print(" - Child " .. c:type())
-        if c:type() == "type_spec" then
-          for a in c:iter_children() do
-            if a:type() == "type_identifier" then
-              last_found = a
-            end
-          end
-        end
-      end
+    local res = test(node)
+    if res ~= nil then
+      last_found = res
     end
     node = node:next_sibling()
     local start = node:start()
@@ -44,8 +35,28 @@ local go_struct_result = function()
   return last_found
 end
 
+local decodeStruct = function(node)
+  if node:type() == "type_declaration" then
+    for c in node:iter_children() do
+      -- print(" - Child " .. c:type())
+      if c:type() == "type_spec" then
+        for a in c:iter_children() do
+          if a:type() == "type_identifier" then
+            return a
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
+
+local go_struct_result2 = function()
+  return findLast(decodeStruct)
+end
+
 local go_prev_struct_name = function()
-  local node = go_struct_result()
+  local node = go_struct_result2()
   if node == nil then
     return nil
   end
