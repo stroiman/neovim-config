@@ -35,7 +35,7 @@ local findLast = function(test)
   return last_found
 end
 
-local decodeStruct = function(node)
+local decodeTypeName = function(node)
   if node:type() == "type_declaration" then
     for c in node:iter_children() do
       -- print(" - Child " .. c:type())
@@ -51,12 +51,43 @@ local decodeStruct = function(node)
   return nil
 end
 
+local decodeOptionType = function(node)
+  if node:type() == "type_declaration" then
+    for c in node:iter_children() do
+      -- print(" - Child " .. c:type())
+      if c:type() == "type_spec" then
+        for a in c:iter_children() do
+          if a:type() == "function_type" then
+            for a in a:iter_children() do
+              if a:type() == "parameter_list" then
+                for a in a:iter_children() do
+                  if a:type() == "parameter_declaration" then
+                    return a
+                  end
+                end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
+
 local go_struct_result2 = function()
-  return findLast(decodeStruct)
+  return findLast(decodeTypeName)
 end
 
 local go_prev_struct_name = function()
   local node = go_struct_result2()
+  if node == nil then
+    return nil
+  end
+  return vim.treesitter.get_node_text(node, 0)
+end
+
+local tree_sitter_text = function(node)
   if node == nil then
     return nil
   end
@@ -70,6 +101,24 @@ local go_receiver_name = function(type)
   else
     return string.lower(string.sub(type, 1, 1))
   end
+end
+
+local go_prev_type = function(_, info)
+  local type = tree_sitter_text(findLast(decodeTypeName))
+  if type == nil then
+    return sn(nil, t(""))
+  end
+  return sn(nil, t(type))
+end
+
+local go_prev_optiont_type = function(_, info)
+  local type = tree_sitter_text(findLast(decodeOptionType))
+  if type == nil then
+    return sn(nil, t(""))
+  end
+  -- return sn(nil, t(type))
+  local rec = go_receiver_name(type)
+  return sn(nil, fmta("<> <>", { i(1, rec), t(type) }))
 end
 
 local go_prev_struct = function(_, info)
@@ -172,15 +221,15 @@ func (<rec>) <name> (<args>) <ret_val> {
     fmta(
       [[
 func With<name>(<args>) <ret_type> {
-  return func(*<typ>) {
+  return func(<typ>) {
     <finish>
   }
 }]],
       {
         name = i(1),
         args = i(2),
-        ret_type = i(3),
-        typ = i(4),
+        ret_type = d(3, go_prev_type),
+        typ = d(4, go_prev_optiont_type), -- i(4),
         finish = i(0),
       }
     )
