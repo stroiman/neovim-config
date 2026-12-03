@@ -208,7 +208,9 @@ func (<rec>) <name> (<args>) <ret_val> {
     "opts",
     fmta(
       [[type <name>Opt func(*<typ>)
-<finish>]],
+
+<finish>
+]],
       {
         name = i(1),
         typ = i(2),
@@ -377,4 +379,42 @@ func (s <>Steps) InitializeScenario(ctx *godog.ScenarioContext) {
       { i(1), rep(1), i(0) }
     )
   ),
+  s(
+    "iter",
+    fmta(
+      [[return func (yield func(<>) bool)  {
+  <>
+}]],
+      { i(1), i(0) }
+    )
+  ),
+  s(
+    "mux",
+    fmta(
+      [[type <>Route struct {
+  http.Handler
+}
+
+func (r *<>Route) Init() {
+  mux := http.NewServeMux()
+  <>
+  r.Handler = mux
+}
+]],
+      { i(1), rep(1), i(0) }
+    )
+  ),
+
+  --   s(
+  --     "iter",
+  --     fmta(
+  --       [[func <>(<>) iter.Seq[<>] {
+  --   return func(yield func(<>) bool) {
+  --     <>
+  --   }
+  -- }
+  -- ]],
+  --       { i(1), i(2), rep(2), i(0) },
+  --     )
+  --   ),
 }

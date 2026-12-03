@@ -49,6 +49,14 @@ local snippets = {
 
 local tags = {
   span = {},
+  div = { brk = true },
+
+  h1 = {},
+  h2 = {},
+  h3 = {},
+  h4 = {},
+  h5 = {},
+  h6 = {},
   tr = { brk = true },
   th = { brk = false },
   td = { brk = false },
@@ -63,10 +71,16 @@ local tags = {
   ul = { brk = true },
   ol = { brk = true },
   li = { brk = false },
+
+  btn = { tag = "button" },
 }
 
-for tag, opts in pairs(tags) do
+for key, opts in pairs(tags) do
+  local tag = key
   local insideTag = "{}"
+  if opts.tag then
+    tag = opts.tag
+  end
   if opts.brk then
     insideTag = "\n{}\n"
   end
@@ -75,7 +89,7 @@ for tag, opts in pairs(tags) do
   table.insert(
     snippets,
     s(
-      tag .. "c",
+      key .. "c",
       fmt(classTemplate, {
         t(tag),
         i(1),
@@ -88,7 +102,7 @@ for tag, opts in pairs(tags) do
   table.insert(
     snippets,
     s(
-      tag,
+      key,
       fmt(template, {
         t(tag),
         i(1),
