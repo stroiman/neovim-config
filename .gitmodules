@@ -94,3 +94,12 @@
 [submodule "pack/vendor/opt/codecompanion.nvim"]
 	path = pack/vendor/opt/codecompanion.nvim
 	url = https://github.com/olimorris/codecompanion.nvim
+[submodule "pack/vendor/opt/neotest"]
+	path = pack/vendor/opt/neotest
+	url = https://github.com/nvim-neotest/neotest
+[submodule "pack/vendor/opt/neotest-plenary"]
+	path = pack/vendor/opt/neotest-plenary
+	url = https://github.com/nvim-neotest/neotest-plenary
+[submodule "pack/vendor/opt/nvim-nio"]
+	path = pack/vendor/opt/nvim-nio
+	url = https://github.com/nvim-neotest/nvim-nio

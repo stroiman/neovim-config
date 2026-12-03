@@ -16,6 +16,7 @@ require("stroiman.luasnip")
 require("stroiman.languages")
 require("stroiman.formatter")
 require("stroiman.ai")
+require("stroiman.testing")
 
 vim.cmd.packadd("vim-tmux-navigator")
 

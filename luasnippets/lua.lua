@@ -1,5 +1,23 @@
 return {
   s(
+    "it",
+    fmt(
+      [[it("{}", function()
+  {}
+end)]],
+      { i(1), i(0) }
+    )
+  ),
+  s(
+    "des",
+    fmt(
+      [[describe("{}", function()
+  {}
+end)]],
+      { i(1), i(0) }
+    )
+  ),
+  s(
     "s",
     fmt('s("{}", {}("{}", {{ {} }})),{}', {
       i(1),
