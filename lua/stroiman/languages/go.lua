@@ -55,22 +55,20 @@ projections.add_projection("go.mod", {
   ["*.templ"] = {
     command = "templ",
     alternate = {
-      "{}_handler.go",
+      "{}.go",
       "{}_templ.go",
+      "internal/web/i18n/locales/en/{basename}.yaml",
     },
   },
   ["*_templ.go"] = {
     command = "templ_go",
     alternate = { "{}.templ" },
   },
-  ["*_handler.go"] = {
-    command = "handler",
-    alternate = { "{}.templ", "{}_test.go" },
-  },
   ["*.go"] = {
     command = "src",
     alternate = {
       "{}_test.go",
+      "{}.templ",
     },
   },
   ["*_test.go"] = {
