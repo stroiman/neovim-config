@@ -236,54 +236,6 @@ func With<name>(<args>) <ret_type> {
       }
     )
   ),
-  s(
-    "stest",
-    fmta(
-      [[
-func (s <>) Test<> ()  {
-  <>
-}
-]],
-      { f(function()
-        return "*" .. go_prev_struct_name()
-      end), i(1), i(0) }
-    )
-  ),
-  s(
-    "ssetup",
-    fmta(
-      [[
-func (s <>) <>() {
-  <>
-}
-]],
-      {
-        f(function()
-          return "*" .. go_prev_struct_name()
-        end),
-        c(1, { t("SetupTest"), t("BeforeTest"), t("SetupSuite") }),
-        i(0),
-      }
-    )
-  ),
-  s(
-    "saft",
-    fmta(
-      [[
-func (s <rec>) <name>() {
-  <finish>
-}
-]],
-      {
-        rec = f(function()
-          return "*" .. go_prev_struct_name()
-        end),
-        name = c(1, { t("TearDownTest"), t("AfterTest"), t("TearDownSuite") }),
-        finish = i(0),
-      }
-    )
-  ),
-  s("deferc", fmta("DeferCleanup(func() { <> })", i(0))),
   s("sep", fmta("/* -------- <> -------- */", i(0))),
   s("str", fmta("type <> struct {\n\t<>\n}", { i(1), i(0) })),
   s("intf", fmta("type <> interface {\n\t<>\n}", { i(1), i(0) })),

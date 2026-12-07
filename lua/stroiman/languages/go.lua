@@ -37,12 +37,25 @@ if features.gotest_enabled then
       },
     })
 
-    vim.keymap.set("n", "<leader>gx", function()
-      gotest.stop()
-    end)
-    vim.keymap.set("n", "<leader>gs", function()
-      gotest.start()
-    end)
+    vim.api.nvim_create_autocmd("FileType", {
+      group = group,
+      pattern = "go",
+      callback = function(event)
+        local buf = event.buf
+        print("Buffer", buf)
+        vim.keymap.set("n", "<leader>gx", function()
+          gotest.stop()
+        end, { buf = buf })
+        vim.keymap.set("n", "<leader>gs", function()
+          gotest.start()
+        end, { buf = buf })
+        vim.keymap.set("n", "<leader>ts", function()
+          gotest.show_output()
+        end, { buf = buf })
+        -- vim.keymap.set("n", "<leader>ts", ":Neotest summary<cr>", { buf = buf })
+        -- vim.keymap.set("n", "<leader>to", ":Neotest output-panel<cr>", { buf = buf })
+      end,
+    })
   end
 end
 
@@ -113,9 +126,13 @@ vim.api.nvim_create_autocmd("BufWritePost", {
   group = group,
   pattern = "*.templ",
   callback = function(event)
+    local dir = vim.fn.fnamemodify(event.file, ":p:h")
+    local file = vim.fn.fnamemodify(event.file, ":t")
+    -- print("Event", event.file, dir, event)
     local stdout = {}
     local stderr = {}
-    local jobId = vim.fn.jobstart({ "go", "tool", "templ", "generate", "-f", event.file }, {
+    local jobId = vim.fn.jobstart({ "go", "tool", "templ", "generate", "-f", file }, {
+      cwd = dir,
       stderr_buffered = true,
       stdout_buffered = true,
       on_stdout = function(_, data)
